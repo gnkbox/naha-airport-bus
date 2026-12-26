@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>那覇空港バス早見</title>
+<title>那覇空港発 名護行き高速バス早見</title>
 <meta name="description" content="那覇空港を出発する高速バス・シャトルバス・リムジンバスを会社横断で比べ、到着時刻から間に合う便が分かる非公式の早見表。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@400;500;700;800&display=swap">
 <style>
@@ -30,7 +30,7 @@ h1{font-size:clamp(22px,5.4vw,34px);line-height:1.15;font-weight:800}
 #stop{width:100%;max-width:440px}
 </style>
 <header class="band top"><div class="in">
-<div class="hd"><h1>那覇空港バス早見</h1><span id="clock" aria-label="沖縄の現在時刻"></span></div>
+<div class="hd"><h1>那覇空港発 名護行き高速バス早見</h1><span id="clock" aria-label="沖縄の現在時刻"></span></div>
 <div class="q"><b>どこへ行く？</b><div class="chips" id="areas"></div><div class="row"><select id="stop" aria-label="降りる停留所"></select></div></div>
 <div class="q"><b>いつ着く？</b><div class="chips" id="when"><button data-w="now">いま</button><button data-w="set">時刻を指定</button></div>
 <div class="row" id="setrow" hidden><input type="date" id="date" aria-label="到着日"><input type="time" id="time" aria-label="飛行機の到着時刻"></div></div>
@@ -86,7 +86,7 @@ summary::-webkit-details-marker{display:none}
 <li>公開データの出典：<a href="https://www.ottop.org/">特定非営利活動法人OTTOP</a>（沖縄エアポートシャトルLLP、沖縄バス、東陽バス、カリー観光、東京バス、ダイトウ）、<a href="https://yanbaru-expressbus.com/open-data/">やんばる急行バス</a>。いずれも<a href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>で提供され、那覇空港発の便だけを抜き出して加工しています。ほかの時刻は<a href="https://www.kotsu-okinawa.org/">バスマップ沖縄</a>、<a href="https://www.naha-airport.co.jp/access/bus/">那覇空港ビルディング</a>と各社の案内で確認しました。</li>
 <li>「のりばに出るまで」の分数は、このページで置いた目安です。空港リムジンバスは、到着予定から1時間程度の余裕を持つよう案内しています。</li>
 <li>一般道を走る路線バス（120番 名護行き、143番 北谷行きなど、5番のりば）は含みません。高速バスが終わった後の代わりになることがあります。</li>
-<li>113・123番は平日と土休日で時刻が変わります。12月31日〜1月3日は日曜ダイヤで計算しますが、旧盆の変更には対応していません。やんばる急行バスの年末年始の臨時便は含みません。</li>
+<li>やんばる急行バスの年末年始の臨時便は含みません。</li>
 <li>個人が作った非公式の早見表で、バス会社や空港とは関係ありません。似たサービスに、JTAの<a href="https://okinawa-airport-bus.com/">おきなわ空港バス時刻表</a>があります。</li>
 </ul></div></section>
 
@@ -95,10 +95,10 @@ summary::-webkit-details-marker{display:none}
 const $=i=>document.getElementById(i);
 const N={nagoC:'名護市役所前',nagoBT:'名護バスターミナル',miya:'なご宮里',motobu:'本部港',kinen:'美ら海水族館（記念公園前）',orion:'オリオンホテルモトブ',bise:'備瀬フクギ並木入口',sesoko:'ヒルトン沖縄瀬底リゾート',jungle:'ジャングリア沖縄',kouri:'古宇利島の駅ソラハシ',joushi:'今帰仁城跡入口',yakuba:'今帰仁村役場',bel:'リゾートホテルベルパライソ',unten:'運天港',
 onnaeki:'おんなの駅なかゆくい市場前',tiger:'タイガービーチ前',sanma:'サンマリーナビーチ前',moon:'ムーンビーチ',mont:'ホテルモントレ沖縄',kafuu:'カフーリゾート',shera:'シェラトン沖縄サンマリーナ',rizzan:'沖縄マリオット・リザン',ana:'ANA万座ビーチ',beb:'星野リゾートBEB5（太田後原）',hyatt:'ハイアット瀬良垣',nabee:'ナビービーチ前',hale:'ハレクラニ沖縄',kari:'かりゆしビーチ',buse:'ザ・ブセナテラス',orie:'オリエンタルホテル沖縄',ritz:'ザ・リッツ・カールトン沖縄',
-rena:'ルネッサンス沖縄',merc:'グランドメルキュール残波岬',ali:'ホテル日航アリビラ',hoshi:'星のや沖縄',yomi:'読谷バスターミナル',gate:'北谷ゲートウェイ',hil:'ヒルトン沖縄北谷',dbl:'ダブルツリー（北谷）',conv:'コンベンションセンター前',lagu:'ラグナガーデン',ryc:'イオンモール沖縄ライカム',goya:'胡屋',koza:'コザ',gushi:'具志川バスターミナル',ryu:'琉大入口',minami:'沖縄南IC',ishi:'石川IC',gino:'宜野座IC',kanu:'カヌチャリゾート',wan:'わんさか大浦パーク',
+rena:'ルネッサンス沖縄',merc:'グランドメルキュール残波岬',ali:'ホテル日航アリビラ',hoshi:'星のや沖縄',yomi:'読谷バスターミナル',gate:'北谷ゲートウェイ',hil:'ヒルトン沖縄北谷',dbl:'ダブルツリー（北谷）',conv:'コンベンションセンター前',lagu:'ラグナガーデン',ryc:'イオンモール沖縄ライカム',ryu:'琉大入口',minami:'沖縄南IC',ishi:'石川IC',gino:'宜野座IC',kanu:'カヌチャリゾート',wan:'わんさか大浦パーク',
 bt:'那覇バスターミナル',ken:'県庁北口'};
 // 行き先エリア：先頭の停留所が初期値。allはエリア全体を初期値にする
-const A=[['名護',0,'nagoC nagoBT miya'],['美ら海・本部',0,'kinen motobu orion bise sesoko'],['恩納・ブセナ',1,'onnaeki tiger sanma moon mont kafuu shera rizzan nabee ana beb hyatt hale kari buse orie ritz'],['ジャングリア',0,'jungle kouri'],['今帰仁',0,'yakuba joushi bel unten'],['北谷・宜野湾',0,'gate hil dbl conv lagu'],['読谷',1,'rena merc ali hoshi yomi'],['沖縄市・うるま',1,'ryc goya koza gushi'],['途中のIC',0,'ryu minami ishi gino'],['カヌチャ',0,'kanu wan']].map(a=>({n:a[0],all:a[1],s:a[2].split(' ')}));
+const A=[['名護',0,'nagoC nagoBT miya'],['美ら海・本部',0,'kinen motobu orion bise sesoko'],['恩納・ブセナ',1,'onnaeki tiger sanma moon mont kafuu shera rizzan nabee ana beb hyatt hale kari buse orie ritz'],['ジャングリア',0,'jungle kouri'],['今帰仁',0,'yakuba joushi bel unten'],['北谷・宜野湾',0,'gate hil dbl conv lagu'],['読谷',1,'rena merc ali hoshi yomi'],['ライカム',0,'ryc'],['途中のIC',0,'ryu minami ishi gino'],['カヌチャ',0,'kanu wan']].map(a=>({n:a[0],all:a[1],s:a[2].split(' ')}));
 const L={h:'https://www.kotsu-okinawa.org/time/111_117/down1.html',lim:'https://okinawabus.com/wp/ls/ls_timetable_fares/'};
 // 路線：dock=のりば, res 0不要 1推奨 2必要, f=那覇空港からの大人運賃
 const R={
@@ -116,8 +116,6 @@ jet:{n:'ジャングリア エクスプレス',co:'東京バス',dock:1,res:0,ur
 kkb:{n:'北谷ライナー',co:'カリー観光',dock:5,res:0,url:'https://karrykanko.com/chatan/',pay:'先着順。満席だと乗れないことがあります。支払い方法は公式サイトで確認してください。',f:{conv:700,gate:1000}},
 tk:{n:'北谷直行シャトル TK05',co:'東京バス',dock:5,res:0,url:'https://www.tokyobus.jp/okinawa/',pay:'先着順。満席だと乗れないことがあります。支払い方法は公式サイトで確認してください。',f:{gate:1000}},
 b152:{n:'152番 ライカム高速線',co:'琉球バス交通',dock:3,res:0,url:'https://www.kotsu-okinawa.org/time/113_123_127_152/down1.html',pay:'路線バスと同じ乗り方です。',f:{ryc:1120}},
-b113:{n:'113番 具志川空港線',co:'琉球バス交通',dock:3,res:0,url:'https://www.kotsu-okinawa.org/time/113_123_127_152/down1.html',pay:'路線バスと同じ乗り方です。',f:{goya:1230,koza:1280,gushi:1340}},
-b123:{n:'123番 石川空港線',co:'琉球バス交通',dock:3,res:0,url:'https://www.kotsu-okinawa.org/time/113_123_127_152/down1.html',pay:'路線バスと同じ乗り方です。',f:{goya:1230,koza:1280}},
 kan:{n:'カヌチャリゾート直行',co:'琉球バス交通',dock:0,res:2,url:'https://www.kotsu-okinawa.org/time/kanucha/down1.html',pay:'事前予約制。発車10分前までに1階の那覇バス案内所へ行ってください。',f:{}}
 };
 const mm=s=>s==='-'?null:Math.floor(+s/100)*60+(+s%100), hm=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
@@ -137,7 +135,7 @@ const now=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZ
 const jd=d=>{const[,m,a]=d.split('-').map(Number);return`${m}月${a}日（${'日月火水木金土'[dow(d)]}）`};
 const B=[[5,'もう1階にいる','5分'],[20,'手荷物だけ','20分'],[40,'預け荷物あり','40分'],[70,'国際線で到着','70分']];
 const S={a:0,stop:'nagoC',w:'now',date:'',time:'',b:20,sort:'dep'};
-try{const o=JSON.parse(localStorage.getItem('oka-bus')||'{}');if(A[o.a]&&(o.stop==='all'||A[o.a].s.includes(o.stop)))Object.assign(S,{a:o.a,stop:o.stop});if(B.some(x=>x[0]===o.b))S.b=o.b}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('oka-bus')||'{}');if(A[o.a]&&(o.stop==='all'&&A[o.a].all||A[o.a].s.includes(o.stop)))Object.assign(S,{a:o.a,stop:o.stop});if(B.some(x=>x[0]===o.b))S.b=o.b}catch(e){}
 const open=new Set();
 const press=(el,k,v)=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===String(v)));
 const RES=['予約不要','予約推奨','要予約'];
