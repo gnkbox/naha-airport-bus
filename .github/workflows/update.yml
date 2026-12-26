@@ -1,0 +1,45 @@
+name: 時刻の更新と公開
+on:
+  schedule:
+    - cron: "43 19 * * *"   # 毎日 4:43（日本時間）
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: 時刻を更新
+        run: |
+          python3 tools/update.py
+          cat data/report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: 更新したデータを保存
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/timetable.json data/report.md
+          git diff --cached --quiet || git commit -m "時刻データを更新"
+          git pull --rebase origin main
+          git push
+      - name: 公開するファイルをまとめる
+        run: |
+          mkdir -p _site/data
+          cp index.html _site/
+          cp data/timetable.json _site/data/
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5

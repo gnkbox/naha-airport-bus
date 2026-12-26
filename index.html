@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>那覇空港バス早見</title>
+<meta name="description" content="那覇空港を出発する高速バス・シャトルバス・リムジンバスを会社横断で比べ、到着時刻から間に合う便が分かる非公式の早見表。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#071c20);--ink:light-dark(#0c2529,#eaf6f6);--sub:light-dark(#4b6468,#9fbcc0);--line:light-dark(#cfdddf,#23434a);--sea:light-dark(#00697a,#00535f);--pale:light-dark(#e3f3f3,#0e2d33);--red:light-dark(#d3222e,#ff7c78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS 1","Hiragino Sans","Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+.band{padding:22px max(5vw,16px)}.in{max-width:1080px;margin:auto}
+h1,h2,h3,p{margin:0}a{color:inherit}
+button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:8px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{background:var(--sea);color:#fff;padding-bottom:26px}
+.top .hd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+h1{font-size:clamp(22px,5.4vw,34px);line-height:1.15;font-weight:800}
+#clock{font-size:22px;font-weight:700;white-space:nowrap}
+.q{margin-top:16px}.q>b{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1.5px solid #ffffff8c;background:none;color:#fff;padding:4px 14px;font-weight:500;cursor:pointer}
+.chips button[aria-pressed=true]{background:#fff;color:#00505d;border-color:#fff;font-weight:800}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.top select,.top input{background:#fff;color:#0c2529;border:0;padding:4px 10px;color-scheme:light}
+#stop{width:100%;max-width:440px}
+</style>
+<header class="band top"><div class="in">
+<div class="hd"><h1>那覇空港バス早見</h1><span id="clock" aria-label="沖縄の現在時刻"></span></div>
+<div class="q"><b>どこへ行く？</b><div class="chips" id="areas"></div><div class="row"><select id="stop" aria-label="降りる停留所"></select></div></div>
+<div class="q"><b>いつ着く？</b><div class="chips" id="when"><button data-w="now">いま</button><button data-w="set">時刻を指定</button></div>
+<div class="row" id="setrow" hidden><input type="date" id="date" aria-label="到着日"><input type="time" id="time" aria-label="飛行機の到着時刻"></div></div>
+<div class="q"><b>のりばに出るまで（目安）</b><div class="chips" id="buf"></div></div>
+</div></header>
+
+<style>
+#res{padding-top:24px}
+#lead{font-weight:700}#fresh{font-size:14px;color:var(--sub);margin-bottom:8px}
+.warn{background:light-dark(#fff0ee,#3a1b1d);padding:12px 14px;border-radius:8px;margin-bottom:14px;font-size:15px}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px;align-items:center;background:var(--pale);border-radius:14px;padding:20px;margin:12px 0 26px}
+.pole{width:104px;height:104px;border-radius:50%;background:var(--red);color:light-dark(#fff,#2b0607);display:grid;place-content:center;text-align:center;line-height:1;font-size:13px;font-weight:700}
+.pole b{font-size:52px;font-weight:800;margin-bottom:4px}
+.hero .t{font-size:clamp(34px,9.5vw,58px);line-height:1.05;font-weight:800;white-space:nowrap}
+.hero .t small{font-size:.42em;font-weight:700}
+.hero .left{color:var(--red);font-weight:800;font-size:19px}
+.hero .more{grid-column:1/-1;border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.hero .more strong{font-size:18px}
+.lh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+h2{font-size:22px;line-height:1.3}
+#sort button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:4px 8px;cursor:pointer}
+#sort button[aria-pressed=true]{border-color:var(--red);font-weight:800}
+details{border-top:1px solid var(--line)}#list{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 12px;padding:14px 0;align-items:center}
+summary::-webkit-details-marker{display:none}
+.n{width:42px;height:42px;border-radius:50%;background:var(--sea);color:#fff;display:grid;place-content:center;font-weight:800;font-size:21px;grid-row:span 2}
+.tt{font-size:21px;font-weight:800;line-height:1.3}.tt i{font-style:normal;font-weight:400;color:var(--sub);margin:0 4px}
+.nm{grid-column:2/-1;font-size:14px;color:var(--sub)}.nm b{color:var(--ink)}
+.fare{font-weight:700;text-align:end;white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:5px;padding:0 7px;background:var(--pale);color:var(--ink);margin-inline-end:5px}
+.tag.r{background:var(--red);color:light-dark(#fff,#2b0607)}
+.d{padding:0 0 18px 56px;font-size:15px}.d p{margin-bottom:8px}
+.stops{list-style:none;margin:0 0 12px;padding:0;border-inline-start:3px solid var(--sea)}
+.stops li{padding:2px 0 2px 14px;display:flex;gap:12px}.stops .on{font-weight:800;color:var(--red)}
+.none{padding:18px 0}.none button,#next{background:var(--sea);color:#fff;border:0;padding:6px 18px;font-weight:700;cursor:pointer;margin-top:10px}
+@media(max-width:480px){.hero{gap:4px 14px;padding:16px}.pole{width:84px;height:84px}.pole b{font-size:40px}.d{padding-inline-start:0}}
+</style>
+<main class="band" id="res"><div class="in">
+<p id="fresh"></p><div id="warn"></div><p id="lead" aria-live="polite"></p><div id="hero"></div>
+<div class="lh"><h2 id="lt">乗れる便</h2><div id="sort"><button data-s="dep">発車順</button><button data-s="arr">到着順</button><button data-s="fare">運賃順</button></div></div>
+<div id="list"></div>
+</div></main>
+
+<style>
+.rules{background:var(--pale)}.rules h2{margin-bottom:12px}
+.cos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 32px}
+.cos h3{font-size:16px}.cos p{font-size:15px}
+.notes{font-size:15px}.notes h2{margin-bottom:10px}.notes ul{padding-inline-start:1.2em;margin:0;max-width:75ch}.notes li{margin-bottom:8px}.notes h3{font-size:16px}#log ul,#log p{margin-bottom:14px}
+</style>
+<section class="band rules"><div class="in"><h2>乗る前に知っておくこと</h2><div class="cos" id="cos"></div></div></section>
+<section class="band notes"><div class="in"><h2>時刻のもとデータと注意</h2><div id="log"></div><ul>
+<li>公開データのある路線は毎日自動で更新し、ほかの路線は月1回をめどに人が確認します。確認日は下の一覧にあります。当日の遅れ・急な運休・満席は反映しません。乗る前に<a href="https://busstop.naha-airport.co.jp/ja/stops-select/stop1.html">那覇空港の発車案内（1番）</a>、<a href="https://busstop.naha-airport.co.jp/ja/stops-select/stop2.html">2番</a>、<a href="https://busstop.naha-airport.co.jp/ja/stops-select/stop3.html">3番</a>、<a href="https://busstop.naha-airport.co.jp/ja/stops-select/stop5.html">5番</a>で確かめてください。</li>
+<li>公開データの出典：<a href="https://www.ottop.org/">特定非営利活動法人OTTOP</a>（沖縄エアポートシャトルLLP、沖縄バス、東陽バス、カリー観光、東京バス、ダイトウ）、<a href="https://yanbaru-expressbus.com/open-data/">やんばる急行バス</a>。いずれも<a href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>で提供され、那覇空港発の便だけを抜き出して加工しています。ほかの時刻は<a href="https://www.kotsu-okinawa.org/">バスマップ沖縄</a>、<a href="https://www.naha-airport.co.jp/access/bus/">那覇空港ビルディング</a>と各社の案内で確認しました。</li>
+<li>「のりばに出るまで」の分数は、このページで置いた目安です。空港リムジンバスは、到着予定から1時間程度の余裕を持つよう案内しています。</li>
+<li>一般道を走る路線バス（120番 名護行き、143番 北谷行きなど、5番のりば）は含みません。高速バスが終わった後の代わりになることがあります。</li>
+<li>113・123番は平日と土休日で時刻が変わります。12月31日〜1月3日は日曜ダイヤで計算しますが、旧盆の変更には対応していません。やんばる急行バスの年末年始の臨時便は含みません。</li>
+<li>個人が作った非公式の早見表で、バス会社や空港とは関係ありません。似たサービスに、JTAの<a href="https://okinawa-airport-bus.com/">おきなわ空港バス時刻表</a>があります。</li>
+</ul></div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const N={nagoC:'名護市役所前',nagoBT:'名護バスターミナル',miya:'なご宮里',motobu:'本部港',kinen:'美ら海水族館（記念公園前）',orion:'オリオンホテルモトブ',bise:'備瀬フクギ並木入口',sesoko:'ヒルトン沖縄瀬底リゾート',jungle:'ジャングリア沖縄',kouri:'古宇利島の駅ソラハシ',joushi:'今帰仁城跡入口',yakuba:'今帰仁村役場',bel:'リゾートホテルベルパライソ',unten:'運天港',
+onnaeki:'おんなの駅なかゆくい市場前',tiger:'タイガービーチ前',sanma:'サンマリーナビーチ前',moon:'ムーンビーチ',mont:'ホテルモントレ沖縄',kafuu:'カフーリゾート',shera:'シェラトン沖縄サンマリーナ',rizzan:'沖縄マリオット・リザン',ana:'ANA万座ビーチ',beb:'星野リゾートBEB5（太田後原）',hyatt:'ハイアット瀬良垣',nabee:'ナビービーチ前',hale:'ハレクラニ沖縄',kari:'かりゆしビーチ',buse:'ザ・ブセナテラス',orie:'オリエンタルホテル沖縄',ritz:'ザ・リッツ・カールトン沖縄',
+rena:'ルネッサンス沖縄',merc:'グランドメルキュール残波岬',ali:'ホテル日航アリビラ',hoshi:'星のや沖縄',yomi:'読谷バスターミナル',gate:'北谷ゲートウェイ',hil:'ヒルトン沖縄北谷',dbl:'ダブルツリー（北谷）',conv:'コンベンションセンター前',lagu:'ラグナガーデン',ryc:'イオンモール沖縄ライカム',goya:'胡屋',koza:'コザ',gushi:'具志川バスターミナル',ryu:'琉大入口',minami:'沖縄南IC',ishi:'石川IC',gino:'宜野座IC',kanu:'カヌチャリゾート',wan:'わんさか大浦パーク',
+bt:'那覇バスターミナル',ken:'県庁北口'};
+// 行き先エリア：先頭の停留所が初期値。allはエリア全体を初期値にする
+const A=[['名護',0,'nagoC nagoBT miya'],['美ら海・本部',0,'kinen motobu orion bise sesoko'],['恩納・ブセナ',1,'onnaeki tiger sanma moon mont kafuu shera rizzan nabee ana beb hyatt hale kari buse orie ritz'],['ジャングリア',0,'jungle kouri'],['今帰仁',0,'yakuba joushi bel unten'],['北谷・宜野湾',0,'gate hil dbl conv lagu'],['読谷',1,'rena merc ali hoshi yomi'],['沖縄市・うるま',1,'ryc goya koza gushi'],['途中のIC',0,'ryu minami ishi gino'],['カヌチャ',0,'kanu wan']].map(a=>({n:a[0],all:a[1],s:a[2].split(' ')}));
+const L={h:'https://www.kotsu-okinawa.org/time/111_117/down1.html',lim:'https://okinawabus.com/wp/ls/ls_timetable_fares/'};
+// 路線：dock=のりば, res 0不要 1推奨 2必要, f=那覇空港からの大人運賃
+const R={
+b111:{n:'高速バス111番',co:'沖縄・琉球・那覇・東陽バス',dock:2,res:0,url:L.h,pay:'降車時に現金かOKICA。対応車両はタッチ決済も可。Suicaなど全国の交通系ICは使えません。',f:{ryu:850,minami:1200,ishi:1580,gino:2050,nagoC:2520,nagoBT:2520}},
+b117:{n:'高速バス117番 美ら海直行',co:'沖縄・琉球・那覇バス',dock:2,res:0,url:L.h,pay:'降車時に現金かOKICA。対応車両はタッチ決済も可。Suicaなど全国の交通系ICは使えません。',f:{ryu:850,minami:1200,ishi:1580,nagoC:2520,nagoBT:2520,motobu:2760,kinen:2880,orion:2880}},
+ykb:{n:'やんばる急行バス 空港線',co:'やんばる急行バス',dock:1,res:0,url:'https://yanbaru-expressbus.com/timetable/',pay:'乗車時に先払い。途中でトイレ休憩があります。',f:{ryu:570,nagoC:1600,nagoBT:1650,motobu:1850,kinen:2000,orion:2000,joushi:2100,yakuba:1900,bel:1950,unten:2000}},
+hlt:{n:'やんばる急行バス ヒルトン瀬底直行',co:'やんばる急行バス',dock:1,res:0,unk:1,url:'https://yanbaru-expressbus.com/',pay:'予約と運賃は公式サイトで確認してください。',f:{}},
+oas:{n:'リゾートライナー',co:'沖縄エアポートシャトル',dock:1,res:1,url:'https://www.okinawa-shuttle.co.jp/timetable/',pay:'WEB予約はカード払い。空席があれば予約なしで乗れ、カード・電子マネー・二次元コード・現金が使えます。',f:{onnaeki:1600,tiger:1600,sanma:1600,nagoC:2000,motobu:2000,kinen:2400,orion:2400,bise:2400}},
+rap:{n:'特急 リゾートライナー',co:'沖縄エアポートシャトル',dock:1,res:1,url:'https://www.okinawa-shuttle.co.jp/timetable/',pay:'WEB予約はカード払い。空席があれば予約なしで乗れ、カード・電子マネー・二次元コード・現金が使えます。途中のトイレ休憩はありません。',f:{nagoC:2000,kinen:2400,orion:2400,bise:2400}},
+lim:{n:'空港リムジンバス 恩納方面',co:'沖縄バス',dock:1,res:1,url:L.lim,pay:'乗車券は事前購入。車内で現金は使えません。',f:{moon:1700,mont:1700,kafuu:1700,shera:1700,rizzan:1700,ana:1800,beb:1800,hyatt:1800,hale:2100,kari:2100,buse:2100,orie:2200,ritz:2200}},
+limb:{n:'空港リムジンバス 読谷方面',co:'沖縄バス',dock:1,res:1,url:L.lim,pay:'乗車券は事前購入。車内で現金は使えません。',f:{}},
+lima:{n:'空港リムジンバス 北谷方面',co:'沖縄バス',dock:1,res:1,url:L.lim,pay:'乗車券は事前購入。車内で現金は使えません。',f:{lagu:750,gate:1000,hil:1000,dbl:1000}},
+jed:{n:'ジャングリア エクスプレス',co:'ダイトウ',dock:1,res:2,url:'https://junglia.jp/access',pay:'事前予約制です。',f:{miya:2500,jungle:2500}},
+jet:{n:'ジャングリア エクスプレス',co:'東京バス',dock:1,res:0,url:'https://junglia.jp/access',pay:'予約なしで乗れる便です。',f:{jungle:2500,kouri:2500}},
+kkb:{n:'北谷ライナー',co:'カリー観光',dock:5,res:0,url:'https://karrykanko.com/chatan/',pay:'先着順。満席だと乗れないことがあります。支払い方法は公式サイトで確認してください。',f:{conv:700,gate:1000}},
+tk:{n:'北谷直行シャトル TK05',co:'東京バス',dock:5,res:0,url:'https://www.tokyobus.jp/okinawa/',pay:'先着順。満席だと乗れないことがあります。支払い方法は公式サイトで確認してください。',f:{gate:1000}},
+b152:{n:'152番 ライカム高速線',co:'琉球バス交通',dock:3,res:0,url:'https://www.kotsu-okinawa.org/time/113_123_127_152/down1.html',pay:'路線バスと同じ乗り方です。',f:{ryc:1120}},
+b113:{n:'113番 具志川空港線',co:'琉球バス交通',dock:3,res:0,url:'https://www.kotsu-okinawa.org/time/113_123_127_152/down1.html',pay:'路線バスと同じ乗り方です。',f:{goya:1230,koza:1280,gushi:1340}},
+b123:{n:'123番 石川空港線',co:'琉球バス交通',dock:3,res:0,url:'https://www.kotsu-okinawa.org/time/113_123_127_152/down1.html',pay:'路線バスと同じ乗り方です。',f:{goya:1230,koza:1280}},
+kan:{n:'カヌチャリゾート直行',co:'琉球バス交通',dock:0,res:2,url:'https://www.kotsu-okinawa.org/time/kanucha/down1.html',pay:'事前予約制。発車10分前までに1階の那覇バス案内所へ行ってください。',f:{}}
+};
+const mm=s=>s==='-'?null:Math.floor(+s/100)*60+(+s%100), hm=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// data/timetable.json の形：manual=人が確認した表, auto=公開データから毎日作る表（READMEを参照）
+let data={updated:'',manual:{tables:{}},auto:{},report:[]},man=[];
+const DAY=864e5,utc=d=>Date.parse(d+'T00:00:00Z');
+function build(){man=Object.values(data.manual.tables).filter(t=>R[t.r]).flatMap(t=>{const k=t.stops.split(' ');return t.rows.map(x=>{const v=x.split(' ').map(mm),n=t.notes?.[x.split(' ')[0]];return{id:t.r+v[0]+t.day,r:t.r,day:t.day,to2:t.to,chk:t.checked,fares:t.fares||{},note:n?esc(n):'',dep:v[0],s:k.map((q,i)=>[q,v[i+1]]).filter(q=>q[1]!=null)}})})}
+const covers=(r,d)=>{const a=data.auto[r];return a&&d>=a.from&&d<=a.to};
+// 選んだ日に走る便：公開データの期間内ならそれを、期間外なら人が確認した表を使う
+const on=d=>man.filter(t=>!covers(t.r,d)&&runs(t,d)).concat(Object.entries(data.auto).filter(([r])=>R[r]&&covers(r,d)).flatMap(([r,a])=>{const i=Math.round((utc(d)-utc(a.from))/DAY),f=Object.assign({},...Object.values(data.manual.tables).filter(t=>t.r===r).map(t=>t.fares));return a.trips.filter(t=>t.d[i]==='1').map(t=>({id:r+t.dep+'a'+t.s.length,r,auto:1,chk:a.checked,fares:f,note:'',dep:t.dep,s:t.s}))}));
+const HOL=new Set('2026-12-31 2027-01-01 2027-01-02 2027-01-03 2027-01-11 2027-02-11 2027-02-23 2027-03-22 2027-04-29 2027-05-03 2027-05-04 2027-05-05 2027-07-19 2027-08-11 2027-09-20 2027-09-23 2027-10-11 2027-11-03 2027-11-23 2027-12-31 2028-01-01 2028-01-02 2028-01-03'.split(' '));
+const dow=d=>{const[y,m,a]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,a)).getUTCDay()};
+const runs=(t,d)=>{if(!t.day)return true;const w=dow(d),sun=w===0||HOL.has(d);return t.day==='w'?!sun&&w!==6:t.day==='h'?sun||w===6:!sun&&w===6};
+const addDay=(d,n)=>{const[y,m,a]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,a+n)).toISOString().slice(0,10)};
+const now=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{d:`${p.year}-${p.month}-${p.day}`,m:+p.hour*60+ +p.minute}};
+const jd=d=>{const[,m,a]=d.split('-').map(Number);return`${m}月${a}日（${'日月火水木金土'[dow(d)]}）`};
+const B=[[5,'もう1階にいる','5分'],[20,'手荷物だけ','20分'],[40,'預け荷物あり','40分'],[70,'国際線で到着','70分']];
+const S={a:0,stop:'nagoC',w:'now',date:'',time:'',b:20,sort:'dep'};
+try{const o=JSON.parse(localStorage.getItem('oka-bus')||'{}');if(A[o.a]&&(o.stop==='all'||A[o.a].s.includes(o.stop)))Object.assign(S,{a:o.a,stop:o.stop});if(B.some(x=>x[0]===o.b))S.b=o.b}catch(e){}
+const open=new Set();
+const press=(el,k,v)=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===String(v)));
+const RES=['予約不要','予約推奨','要予約'];
+const yen=f=>f==null?'運賃は公式で確認':f.toLocaleString()+'円';
+
+function draw(){
+ const n=now();$('clock').textContent=hm(n.m);
+ press($('areas'),'a',S.a);press($('when'),'w',S.w);press($('buf'),'b',S.b);press($('sort'),'s',S.sort);
+ $('setrow').hidden=S.w!=='set';
+ const live=S.w==='now',d=live?n.d:S.date||n.d,base=live?n.m:S.time?+S.time.slice(0,2)*60+ +S.time.slice(3):n.m,ready=base+S.b;
+ const want=S.stop==='all'?A[S.a].s:[S.stop];
+ const all=on(d).map(t=>{const h=t.s.find(x=>want.includes(x[0]));return h&&{...t,to:h[0],arr:h[1],fare:t.fares[h[0]]}}).filter(Boolean).sort((a,b)=>a.dep-b.dep);
+ const ok=all.filter(t=>t.dep>=ready),near=all.filter(t=>t.dep<ready&&t.dep>=ready-10&&t.dep>=base);
+ const place=S.stop==='all'?A[S.a].n+'エリア':N[S.stop];
+ const old=[...new Set(all.filter(t=>t.to2&&d>t.to2).map(t=>R[t.r].co))],age=(Date.now()-Date.parse(data.updated))/36e5,stale=[...new Set(all.filter(t=>!t.auto&&(utc(n.d)-utc(t.chk))/DAY>45).map(t=>R[t.r].co))];
+ $('warn').innerHTML=(d<n.d?'<p class="warn">過ぎた日付が選ばれています。</p>':'')+(old.length?`<p class="warn">${old.join('、')}の時刻は、選んだ日には変わっている可能性があります。</p>`:'')+(stale.length?`<p class="warn">${stale.join('、')}の時刻は、最後の確認から45日以上たっています。乗る前に公式の時刻を確かめてください。</p>`:'')+(age>72?'<p class="warn">自動更新が3日以上止まっています。乗る前に公式の時刻を確かめてください。</p>':'');
+ $('lead').textContent=`${live?'いま':jd(d)+' '}${hm(base)}到着 → ${ready>=1440?'翌日':''}${hm(ready%1440)}以降の便。行き先は${place}。`;
+ if(!ok.length){
+  $('hero').innerHTML='';$('lt').textContent='乗れる便がありません';
+  const nx=addDay(d,1),f=on(nx).filter(t=>t.s.some(x=>want.includes(x[0]))).sort((a,b)=>a.dep-b.dep)[0];
+  $('list').innerHTML=`<div class="none"><p>${all.length?`${jd(d)}の最終は${hm(all.at(-1).dep)}発でした。`:`${jd(d)}は${place}へ行く便がありません。`}${f?`翌日の始発は${hm(f.dep)}発（${R[f.r].n}）です。`:''}</p><button id="next">翌日の便を見る</button></div>`+near.map(t=>item(t,'急げば間に合うかも')).join('');
+  $('next').onclick=()=>{Object.assign(S,{w:'set',date:nx,time:'05:00'});$('date').value=nx;$('time').value='05:00';draw()};return}
+ const best=[...ok].sort((a,b)=>a.arr-b.arr||b.dep-a.dep)[0],minF=Math.min(...ok.map(t=>t.fare??1e9)),r=R[best.r],first=ok[0];
+ const wait=best.dep-n.m;
+ $('hero').innerHTML=`<div class="hero"><div class="pole">${r.dock?`<b>${r.dock}</b>番のりば`:'那覇バス<br>案内所へ'}</div><div><div class="t">${hm(best.dep)}<small> 発</small></div>${d===n.d&&wait>=0?`<div class="left">発車まで${wait>=60?Math.floor(wait/60)+'時間':''}${wait%60}分</div>`:''}</div>
+ <div class="more"><p><strong>${r.n}</strong></p><p>${N[best.to]}に<b>${hm(best.arr)}着</b>、${best.arr-best.dep}分、${yen(best.fare)}、${r.unk?'予約は公式で確認':RES[r.res]}</p><p>${ok.length===1?'これが最終です。':first.id===best.id?'次に出る便で、いちばん早く着きます。':`いちばん早く着く便です。先に出る${hm(first.dep)}発より${first.arr-best.arr?`${first.arr-best.arr}分早く着きます`:'遅く出て、同じ時刻に着きます'}。`}${best.note?'<br>'+best.note:''}</p></div></div>`;
+ $('lt').textContent=`乗れる便 ${ok.length}本`;
+ const ord=[...ok].sort((a,b)=>S.sort==='arr'?a.arr-b.arr:S.sort==='fare'?(a.fare??1e9)-(b.fare??1e9)||a.dep-b.dep:a.dep-b.dep);
+ $('list').innerHTML=near.map(t=>item(t,'急げば間に合うかも')).join('')+ord.map(t=>item(t,'',t.id===best.id,t.fare===minF&&ok.some(x=>x.fare!=null&&x.fare>minF),t.id===ok.at(-1).id)).join('');
+}
+function item(t,near,best,cheap,last){const r=R[t.r];return`<details data-id="${t.id}"${open.has(t.id)?' open':''}><summary><span class="n" aria-label="${r.dock?r.dock+'番のりば':'案内所'}">${r.dock||'案'}</span><span class="tt">${hm(t.dep)}<i>→</i>${hm(t.arr)}</span><span class="fare">${t.fare==null?'<small>運賃は公式へ</small>':yen(t.fare)}</span><span class="nm">${near?`<span class="tag r">${near}</span>`:''}${best?'<span class="tag r">最も早く着く</span>':''}${cheap?'<span class="tag">最安</span>':''}${last?'<span class="tag">最終</span>':''}${t.note?'<span class="tag r">時刻要確認</span>':''}<b>${r.n}</b>　${r.unk?'予約は公式で確認':RES[r.res]}${S.stop==='all'?`　${N[t.to]}`:''}</span></summary><div class="d">${t.note?`<p class="warn">${t.note}</p>`:''}<ul class="stops"><li>${hm(t.dep)}<span>那覇空港</span></li>${t.s.map(x=>`<li${x[0]===t.to?' class="on"':''}>${hm(x[1])}<span>${N[x[0]]}</span></li>`).join('')}</ul><p>${r.pay}</p><p>時刻の確認日：${md(t.chk)}（${t.auto?'公開データから自動':'人が確認'}）</p><a href="${r.url}">${r.co}の時刻表・案内を見る</a></div></details>`}
+const md=d=>{const[,m,a]=d.split('-').map(Number);return`${m}月${a}日`};
+function status(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(data.updated)).map(x=>[x.type,x.value]));
+ $('fresh').textContent=`データ更新 ${+p.month}月${+p.day}日 ${+p.hour}:${p.minute}`;
+ const seen={};for(const t of Object.values(data.manual.tables))if(R[t.r]&&!seen[t.r])seen[t.r]=data.auto[t.r]?`${R[t.r].n}：${md(data.auto[t.r].checked)}に公開データから自動更新`:`${R[t.r].n}：${md(t.checked)}に人が確認`;
+ $('log').innerHTML='<h3>路線ごとの確認日</h3><ul>'+Object.values(seen).map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>'}
+function stops(){$('stop').innerHTML=(A[S.a].all?`<option value="all">エリア全体（最初に着く停留所）</option>`:'')+A[S.a].s.map(k=>`<option value="${k}">${N[k]}</option>`).join('');$('stop').value=S.stop}
+function save(){try{localStorage.setItem('oka-bus',JSON.stringify({a:S.a,stop:S.stop,b:S.b}))}catch(e){}}
+const upd=()=>{open.clear();save();draw()};
+$('areas').innerHTML=A.map((a,i)=>`<button data-a="${i}">${a.n}</button>`).join('');
+$('buf').innerHTML=B.map(b=>`<button data-b="${b[0]}">${b[1]} ${b[2]}</button>`).join('');
+$('areas').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.a=+b.dataset.a;S.stop=A[S.a].all?'all':A[S.a].s[0];stops();upd()};
+$('stop').onchange=e=>{S.stop=e.target.value;upd()};
+$('buf').onclick=e=>{const b=e.target.closest('button');if(b){S.b=+b.dataset.b;upd()}};
+$('when').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.w=b.dataset.w;if(S.w==='set'&&!S.time){const n=now();S.date=n.d;S.time=hm(n.m).padStart(5,'0');$('date').value=S.date;$('time').value=S.time}upd()};
+$('date').onchange=e=>{if(e.target.value){S.date=e.target.value;upd()}};
+$('time').onchange=e=>{if(e.target.value){S.time=e.target.value;upd()}};
+$('sort').onclick=e=>{const b=e.target.closest('button');if(b){S.sort=b.dataset.s;draw()}};
+$('list').addEventListener('toggle',e=>{const i=e.target.dataset.id;if(i)e.target.open?open.add(i):open.delete(i)},true);
+$('cos').innerHTML=[['高速バス111・117番（2番のりば）',R.b117.pay+' 予約はいりません。'],['やんばる急行バス（1番のりば）',R.ykb.pay+' 予約はいりません。'],['沖縄エアポートシャトル（1番のりば）',R.oas.pay+' 特急は恩納村に停まりません。'],['空港リムジンバス（1番のりば）',R.lim.pay+' 恩納・読谷・北谷のホテル前まで行きます。'],['ジャングリア エクスプレス（1番のりば）','11:15発は予約なしで乗れます。ほかの便は事前予約制です。'],['北谷行きの直行便（5番のりば）',R.tk.pay]].map(c=>`<div><h3>${c[0]}</h3><p>${c[1]}</p></div>`).join('');
+async function start(){
+ try{const x=await fetch('data/timetable.json',{cache:'no-cache'});if(!x.ok)throw 0;data=await x.json();try{localStorage.setItem('oka-bus-data',JSON.stringify(data))}catch(e){}}
+ catch(e){let c=null;try{c=JSON.parse(localStorage.getItem('oka-bus-data'))}catch(e){}
+  if(!c){$('lead').textContent='時刻を読み込めませんでした。通信を確かめて、もう一度開いてください。';return}data=c}
+ build();stops();status();draw();let last=now().m;setInterval(()=>{const m=now().m;if(m!==last){last=m;draw()}},5000)}
+start();
+}
+</script></body></html>
