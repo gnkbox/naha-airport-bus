@@ -129,7 +129,25 @@ def parse(blob, feed, start):
             s = svc.setdefault(r["service_id"], set())
             s.add(d) if r["exception_type"].strip() == "1" else s.discard(d)
 
-    stops = {r["stop_id"]: r["stop_name"] for r in rows("stops.txt")}
+    stops, zone = {}, {}
+    for r in rows("stops.txt"):
+        stops[r["stop_id"]], zone[r["stop_id"]] = r["stop_name"], (r.get("zone_id") or "").strip()
+    price = {r["fare_id"]: round(float(r["price"])) for r in rows("fare_attributes.txt", False)}
+    rules, ruled = {}, set()
+    for r in rows("fare_rules.txt", False):
+        ruled.add(r["fare_id"])
+        if not (r.get("contains_id") or "").strip() and r["fare_id"] in price:
+            key = tuple((r.get(c) or "").strip() for c in ("route_id", "origin_id", "destination_id"))
+            rules.setdefault(key, set()).add(price[r["fare_id"]])
+    flat = {v for k, v in price.items() if k not in ruled}
+
+    def fare(rid, a, b):
+        """2停留所間の運賃。候補が1つに決まらないときは使わない"""
+        for key in ((rid, zone[a], zone[b]), ("", zone[a], zone[b]), (rid, "", zone[b]), (rid, zone[a], ""), (rid, "", ""), None):
+            got = flat if key is None else rules.get(key, set())
+            if got:
+                return next(iter(got)) if len(got) == 1 else None
+
     routes = {r["route_id"]: r for r in rows("routes.txt")}
     trips = {r["trip_id"]: r for r in rows("trips.txt")}
     airport = {i for i, n in stops.items() if stop_key(n) == "AIRPORT"}
@@ -137,7 +155,7 @@ def parse(blob, feed, start):
     for r in rows("stop_times.txt"):
         calls.setdefault(r["trip_id"], []).append(r)
 
-    out, unknown = {}, {}
+    out, unknown, fares = {}, {}, {}
     for tid, cs in calls.items():
         if tid not in trips or not any(c["stop_id"] in airport for c in cs):
             continue
@@ -150,7 +168,7 @@ def parse(blob, feed, start):
         dep = minutes(cs[i0].get("departure_time") or cs[i0].get("arrival_time"))
         if dep is None:
             continue
-        seq, miss = [], []
+        seq, miss, cost = [], [], {}
         for c in cs[i0 + 1:]:
             if (c.get("drop_off_type") or "0").strip() == "1" and stop_key(stops.get(c["stop_id"])) not in ("ken", "bt"):
                 continue
@@ -159,6 +177,7 @@ def parse(blob, feed, start):
                 miss.append(stops.get(c["stop_id"], "?"))
             elif k != "AIRPORT" and t is not None and k not in [x[0] for x in seq]:
                 seq.append((k, t))
+                cost[k] = fare(trips[tid]["route_id"], cs[i0]["stop_id"], c["stop_id"])
         route = classify(feed, routes.get(trips[tid]["route_id"], {}), [k for k, _ in seq])
         if not route or not seq:
             unknown.setdefault("?", set()).update(miss)
@@ -167,10 +186,13 @@ def parse(blob, feed, start):
         if any(b < a for a, b in zip(ts, ts[1:])):
             raise ValueError(f"時刻の順番がおかしい便があります（{hhmm(dep)}発）")
         unknown.setdefault(route, set()).update(miss)
+        for k, v in cost.items():
+            if v and v >= 100:
+                fares.setdefault(route, {}).setdefault(k, set()).add(v)
         run = svc.get(trips[tid]["service_id"], set())
         if run:
             out.setdefault(route, {}).setdefault((dep, tuple(seq)), set()).update(run)
-    return out, unknown
+    return out, unknown, {r: {k: min(v) for k, v in x.items() if len(v) == 1} for r, x in fares.items()}
 
 
 def manual_trips(manual, route):
@@ -227,7 +249,7 @@ def main():
 
     for f in FEEDS:
         try:
-            found, unknown = parse(download(cfg.get("urls", {}).get(f["id"]) or f["urls"]), f["id"], today)
+            found, unknown, fares = parse(download(cfg.get("urls", {}).get(f["id"]) or f["urls"]), f["id"], today)
         except Exception as e:
             for r in f["routes"] or f.get("check", []):
                 keep(r, f"{f['name']}：{e}") if f["routes"] else report.append((r, f"{f['name']}：{e}"))
@@ -246,7 +268,11 @@ def main():
                 continue
             last = max(max(d) for d in trips.values())
             n = (last - today).days + 1
-            auto[r] = {"feed": f["name"], "checked": today.isoformat(), "from": today.isoformat(), "to": last.isoformat(),
+            have = {k: v for t in manual["tables"].values() if t["r"] == r for k, v in t["fares"].items()}
+            cost = fares.get(r, {})
+            diff = [f"{k} {have[k]}円→{v}円" for k, v in cost.items() if k in have and have[k] != v]
+            log.append(f"運賃{len(cost)}か所" + ("、確認済みの表と違う運賃：" + "、".join(diff) if diff else ""))
+            auto[r] = {"feed": f["name"], "checked": today.isoformat(), "from": today.isoformat(), "to": last.isoformat(), "fares": cost,
                        "trips": [{"dep": dep, "s": [list(x) for x in seq], "d": "".join("1" if today + timedelta(days=i) in ds else "0" for i in range(n))}
                                  for (dep, seq), ds in sorted(trips.items(), key=lambda x: x[0])]}
             report.append((r, f"公開データを採用（{len(trips)}本、{last.isoformat()}まで）" + ("。" + "。".join(log) if log else "")))
