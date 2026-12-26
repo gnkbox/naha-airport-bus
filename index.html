@@ -70,7 +70,7 @@ summary::-webkit-details-marker{display:none}
 </style>
 <main class="band" id="res"><div class="in">
 <p id="fresh"></p><div id="warn"></div><p id="lead" aria-live="polite"></p><div id="hero"></div>
-<div class="lh"><h2 id="lt">乗れる便</h2><div id="sort"><button data-s="dep">発車順</button><button data-s="arr">到着順</button><button data-s="fare">運賃順</button></div></div>
+<div class="lh"><h2 id="lt">乗れる便</h2><div id="sort"><button data-s="arr">到着順</button><button data-s="dep">発車順</button><button data-s="fare">運賃順</button></div></div>
 <div id="list"></div>
 </div></main>
 
@@ -126,7 +126,7 @@ const jd=d=>{const[,m,a]=d.split('-').map(Number);return`${m}月${a}日（${'日
 const B=[[5,'もう1階にいる','5分'],[20,'手荷物だけ','20分'],[40,'預け荷物あり','40分']];
 // のりばが遠い路線に足す分数
 const WALK={ykb:5,hlt:5},need=(t,m)=>m+(WALK[t.r]||0);
-const S={a:0,stop:'nagoC',w:'now',date:'',time:'',b:20,sort:'dep'};
+const S={a:0,stop:'nagoC',w:'now',date:'',time:'',b:20,sort:'arr'};
 try{const o=JSON.parse(localStorage.getItem('oka-bus')||'{}');if(A[o.a]&&(o.stop==='all'&&A[o.a].all||A[o.a].s.includes(o.stop)))Object.assign(S,{a:o.a,stop:o.stop});if(B.some(x=>x[0]===o.b))S.b=o.b}catch(e){}
 const open=new Set();
 const press=(el,k,v)=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===String(v)));
@@ -155,7 +155,7 @@ function draw(){
  $('hero').innerHTML=`<div class="hero"><div class="pole">${r.dock?`<b>${r.dock}</b>番のりば`:'那覇バス<br>案内所へ'}</div><div><div class="t">${hm(best.dep)}<small> 発</small></div>${d===n.d&&wait>=0?`<div class="left">発車まで${wait>=60?Math.floor(wait/60)+'時間':''}${wait%60}分</div>`:''}</div>
  <div class="more"><p><strong>${r.n}</strong></p><p>${N[best.to]}に<b>${hm(best.arr)}着</b>、${best.arr-best.dep}分、${yen(best.fare)}、${r.unk?'予約は公式で確認':RES[r.res]}</p><p>${ok.length===1?'これが最終です。':first.id===best.id?'次に出る便で、いちばん早く着きます。':`いちばん早く着く便です。先に出る${hm(first.dep)}発より${first.arr-best.arr?`${first.arr-best.arr}分早く着きます`:'遅く出て、同じ時刻に着きます'}。`}${best.note?'<br>'+best.note:''}</p></div></div>`;
  $('lt').textContent=`乗れる便 ${ok.length}本`;
- const ord=[...ok].sort((a,b)=>S.sort==='arr'?a.arr-b.arr:S.sort==='fare'?(a.fare??1e9)-(b.fare??1e9)||a.dep-b.dep:a.dep-b.dep);
+ const ord=[...ok].sort((a,b)=>S.sort==='arr'?a.arr-b.arr||b.dep-a.dep:S.sort==='fare'?(a.fare??1e9)-(b.fare??1e9)||a.dep-b.dep:a.dep-b.dep);
  $('list').innerHTML=near.map(t=>item(t,'急げば間に合うかも')).join('')+ord.map(t=>item(t,'',t.id===best.id,t.fare===minF&&ok.some(x=>x.fare!=null&&x.fare>minF),t.id===ok.at(-1).id)).join('');
 }
 function item(t,near,best,cheap,last){const r=R[t.r];return`<details data-id="${t.id}"${open.has(t.id)?' open':''}><summary><span class="n" aria-label="${r.dock?r.dock+'番のりば':'案内所'}">${r.dock||'案'}</span><span class="tt">${hm(t.dep)}<i>→</i>${hm(t.arr)}</span><span class="fare">${t.fare==null?'<small>運賃は公式へ</small>':yen(t.fare)}</span><span class="nm">${near?`<span class="tag r">${near}</span>`:''}${best?'<span class="tag r">最も早く着く</span>':''}${cheap?'<span class="tag">最安</span>':''}${last?'<span class="tag">最終</span>':''}${t.note?'<span class="tag r">時刻要確認</span>':''}<b>${r.n}</b>　${r.unk?'予約は公式で確認':RES[r.res]}${S.stop==='all'?`　${N[t.to]}`:''}</span></summary><div class="d">${t.note?`<p class="warn">${t.note}</p>`:''}<ul class="stops"><li>${hm(t.dep)}<span>那覇空港</span></li>${t.s.map(x=>`<li${x[0]===t.to?' class="on"':''}>${hm(x[1])}<span>${N[x[0]]}</span></li>`).join('')}</ul><p>${r.pay}</p><p>時刻の確認日：${md(t.chk)}（${t.auto?'公開データから自動':'公式の時刻表で確認'}）</p><a href="${r.url}">${r.co}の時刻表・案内を見る</a></div></details>`}
