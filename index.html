@@ -84,7 +84,7 @@ summary::-webkit-details-marker{display:none}
 <section class="band notes"><div class="in"><h2>時刻のもとデータと注意</h2><div id="log"></div><ul>
 <li>公開データのある路線は毎日自動で更新し、ほかの路線は月1回をめどに公式の時刻表で確認します。確認日は上の一覧にあります。当日の遅れ・急な運休・満席は反映しません。乗る前に<a href="https://busstop.naha-airport.co.jp/ja/stops-select/stop1.html">那覇空港の発車案内（1番）</a>、<a href="https://busstop.naha-airport.co.jp/ja/stops-select/stop2.html">2番</a>で確かめてください。</li>
 <li>公開データの出典：<a href="https://www.ottop.org/">特定非営利活動法人OTTOP</a>（沖縄エアポートシャトルLLP、東京バス、ダイトウ）、<a href="https://yanbaru-expressbus.com/open-data/">やんばる急行バス</a>。いずれも<a href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>で提供され、那覇空港発の便だけを抜き出して加工しています。高速バス111・117番は<a href="https://okinawabus.com/wp/wp-content/uploads/2016/03/3a1ba1e83951c88ab16933cdf6f30d46.pdf">沖縄バス公式の共同運行時刻表</a>（2026年10月19日実施）で確認しました。</li>
-<li>「のりばに出るまで」の分数は、このページで置いた目安です。</li>
+<li>「のりばに出るまで」の分数は、このページで置いた目安です。やんばる急行バスはのりばが遠いため、5分足して計算します。</li>
 <li>一般道を走る120番 名護行き（5番のりば）は含みません。高速バスが終わった後の代わりになることがあります。</li>
 <li>やんばる急行バスの年末年始の臨時便は含みません。</li>
 <li>個人が作った非公式の早見表で、バス会社や空港とは関係ありません。似たサービスに、JTAの<a href="https://okinawa-airport-bus.com/">おきなわ空港バス時刻表</a>があります。</li>
@@ -101,7 +101,7 @@ const L={h:'https://okinawabus.com/wp/wp-content/uploads/2016/03/3a1ba1e83951c88
 const R={
 b111:{n:'高速バス111番',co:'沖縄・琉球・那覇・東陽バス',dock:2,res:0,url:L.h,pay:'降車時に現金かOKICA。対応車両はタッチ決済も可。Suicaなど全国の交通系ICは使えません。',f:{ryu:850,minami:1200,ishi:1580,gino:2050,nagoC:2520,nagoBT:2520}},
 b117:{n:'高速バス117番 美ら海直行',co:'沖縄・琉球・那覇バス',dock:2,res:0,url:L.h,pay:'降車時に現金かOKICA。対応車両はタッチ決済も可。Suicaなど全国の交通系ICは使えません。',f:{ryu:850,minami:1200,ishi:1580,nagoC:2520,nagoBT:2520,motobu:2760,kinen:2880,orion:2880}},
-ykb:{n:'やんばる急行バス 空港線',co:'やんばる急行バス',dock:1,res:0,url:'https://yanbaru-expressbus.com/timetable/',pay:'乗車時に先払い。途中でトイレ休憩があります。',f:{ryu:570,nagoC:1600,nagoBT:1650,motobu:1850,kinen:2000,orion:2000,joushi:2100,yakuba:1900,bel:1950,unten:2000}},
+ykb:{n:'やんばる急行バス 空港線',co:'やんばる急行バス',dock:1,res:0,url:'https://yanbaru-expressbus.com/timetable/',pay:'乗車時に先払い。途中でトイレ休憩があります。のりばが遠いので、間に合うかどうかを5分長めに計算しています。',f:{ryu:570,nagoC:1600,nagoBT:1650,motobu:1850,kinen:2000,orion:2000,joushi:2100,yakuba:1900,bel:1950,unten:2000}},
 hlt:{n:'やんばる急行バス ヒルトン瀬底直行',co:'やんばる急行バス',dock:1,res:0,unk:1,url:'https://yanbaru-expressbus.com/',pay:'予約と運賃は公式サイトで確認してください。',f:{}},
 oas:{n:'リゾートライナー',co:'沖縄エアポートシャトル',dock:1,res:1,url:'https://www.okinawa-shuttle.co.jp/timetable/',pay:'WEB予約はカード払い。空席があれば予約なしで乗れ、カード・電子マネー・二次元コード・現金が使えます。',f:{onnaeki:1600,tiger:1600,sanma:1600,nagoC:2000,motobu:2000,kinen:2400,orion:2400,bise:2400}},
 rap:{n:'特急 リゾートライナー',co:'沖縄エアポートシャトル',dock:1,res:1,url:'https://www.okinawa-shuttle.co.jp/timetable/',pay:'WEB予約はカード払い。空席があれば予約なしで乗れ、カード・電子マネー・二次元コード・現金が使えます。途中のトイレ休憩はありません。',f:{nagoC:2000,kinen:2400,orion:2400,bise:2400}},
@@ -124,6 +124,8 @@ const addDay=(d,n)=>{const[y,m,a]=d.split('-').map(Number);return new Date(Date.
 const now=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{d:`${p.year}-${p.month}-${p.day}`,m:+p.hour*60+ +p.minute}};
 const jd=d=>{const[,m,a]=d.split('-').map(Number);return`${m}月${a}日（${'日月火水木金土'[dow(d)]}）`};
 const B=[[5,'もう1階にいる','5分'],[20,'手荷物だけ','20分'],[40,'預け荷物あり','40分']];
+// のりばが遠い路線に足す分数
+const WALK={ykb:5,hlt:5},need=(t,m)=>m+(WALK[t.r]||0);
 const S={a:0,stop:'nagoC',w:'now',date:'',time:'',b:20,sort:'dep'};
 try{const o=JSON.parse(localStorage.getItem('oka-bus')||'{}');if(A[o.a]&&(o.stop==='all'&&A[o.a].all||A[o.a].s.includes(o.stop)))Object.assign(S,{a:o.a,stop:o.stop});if(B.some(x=>x[0]===o.b))S.b=o.b}catch(e){}
 const open=new Set();
@@ -138,7 +140,7 @@ function draw(){
  const live=S.w==='now',d=live?n.d:S.date||n.d,base=live?n.m:S.time?+S.time.slice(0,2)*60+ +S.time.slice(3):n.m,ready=base+S.b;
  const want=S.stop==='all'?A[S.a].s:[S.stop];
  const all=on(d).map(t=>{const h=t.s.find(x=>want.includes(x[0]));return h&&{...t,to:h[0],arr:h[1],fare:t.fares[h[0]]}}).filter(Boolean).sort((a,b)=>a.dep-b.dep);
- const ok=all.filter(t=>t.dep>=ready),near=all.filter(t=>t.dep<ready&&t.dep>=ready-10&&t.dep>=base);
+ const ok=all.filter(t=>t.dep>=need(t,ready)),near=all.filter(t=>t.dep<need(t,ready)&&t.dep>=need(t,ready)-10&&t.dep>=base);
  const place=S.stop==='all'?A[S.a].n+'エリア':N[S.stop];
  const old=[...new Set(all.filter(t=>t.to2&&d>t.to2).map(t=>R[t.r].co))],age=(Date.now()-Date.parse(data.updated))/36e5,stale=[...new Set(all.filter(t=>!t.auto&&(utc(n.d)-utc(t.chk))/DAY>45).map(t=>R[t.r].co))];
  $('warn').innerHTML=(d<n.d?'<p class="warn">過ぎた日付が選ばれています。</p>':'')+(old.length?`<p class="warn">${old.join('、')}の時刻は、選んだ日には変わっている可能性があります。</p>`:'')+(stale.length?`<p class="warn">${stale.join('、')}の時刻は、最後の確認から45日以上たっています。乗る前に公式の時刻を確かめてください。</p>`:'')+(age>72?'<p class="warn">自動更新が3日以上止まっています。乗る前に公式の時刻を確かめてください。</p>':'');
