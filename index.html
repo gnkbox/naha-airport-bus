@@ -123,7 +123,7 @@ const runs=(t,d)=>{if(!t.day)return true;const w=dow(d),sun=w===0||HOL.has(d);re
 const addDay=(d,n)=>{const[y,m,a]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,a+n)).toISOString().slice(0,10)};
 const now=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{d:`${p.year}-${p.month}-${p.day}`,m:+p.hour*60+ +p.minute}};
 const jd=d=>{const[,m,a]=d.split('-').map(Number);return`${m}月${a}日（${'日月火水木金土'[dow(d)]}）`};
-const B=[[5,'もう1階にいる','5分'],[20,'手荷物だけ','20分'],[40,'預け荷物あり','40分'],[70,'国際線で到着','70分']];
+const B=[[5,'もう1階にいる','5分'],[20,'手荷物だけ','20分'],[40,'預け荷物あり','40分']];
 const S={a:0,stop:'nagoC',w:'now',date:'',time:'',b:20,sort:'dep'};
 try{const o=JSON.parse(localStorage.getItem('oka-bus')||'{}');if(A[o.a]&&(o.stop==='all'&&A[o.a].all||A[o.a].s.includes(o.stop)))Object.assign(S,{a:o.a,stop:o.stop});if(B.some(x=>x[0]===o.b))S.b=o.b}catch(e){}
 const open=new Set();
