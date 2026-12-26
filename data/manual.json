@@ -24,12 +24,6 @@
   "1250 1300 1324 1336 1353 1422 1425 1450 1504 1516",
   "1340 1350 1413 1425 1442 1511 1514 1539 1553 1605"
 ]},
-"b152": {"r": "b152", "stops": "ryu ryc", "day": "", "notes": {}, "to": "", "fares": {"ryc": 1120}, "suspended": false, "checked": "2026-12-26", "rows": [
-  "930 1000 1016",
-  "1215 1246 1259",
-  "1500 1533 1545",
-  "1755 1831 1842"
-]},
 "hlt": {"r": "hlt", "stops": "sesoko", "day": "", "notes": {}, "to": "", "fares": {}, "suspended": false, "checked": "2026-12-26", "rows": [
   "1400 1550"
 ]},
@@ -39,33 +33,6 @@
 ]},
 "jet": {"r": "jet", "stops": "jungle kouri", "day": "", "notes": {}, "to": "", "fares": {"jungle": 2500, "kouri": 2500}, "suspended": false, "checked": "2026-12-26", "rows": [
   "1115 1300 1330"
-]},
-"kan": {"r": "kan", "stops": "wan kanu", "day": "", "notes": {}, "to": "", "fares": {}, "suspended": false, "checked": "2026-12-26", "rows": [
-  "1330 1450 1500"
-]},
-"kkb": {"r": "kkb", "stops": "ken conv gate", "day": "", "notes": {}, "to": "", "fares": {"conv": 700, "gate": 1000}, "suspended": false, "checked": "2026-12-26", "rows": [
-  "1000 1013 1039 1110",
-  "1110 1123 1149 1220",
-  "1300 1313 1339 1410",
-  "1500 1513 1539 1610",
-  "1705 1725 1805 1845"
-]},
-"lim": {"r": "lim", "stops": "bt moon mont kafuu shera rizzan ana beb hyatt hale kari buse orie ritz", "day": "", "notes": {}, "to": "", "fares": {"moon": 1700, "mont": 1700, "kafuu": 1700, "shera": 1700, "rizzan": 1700, "ana": 1800, "beb": 1800, "hyatt": 1800, "hale": 2100, "kari": 2100, "buse": 2100, "orie": 2200, "ritz": 2200}, "suspended": false, "checked": "2026-12-26", "rows": [
-  "1130 1140 - - - - - 1240 1243 1246 1259 1303 1308 1313 1317",
-  "1200 1210 1300 1304 1307 1311 1315 1330 1333 1338 - - - - -",
-  "1330 1340 - - - - - 1440 1443 1446 1459 1503 1508 1513 1517",
-  "1350 1400 1455 1459 1502 1506 1510 1525 1528 1533 - - - - -",
-  "1510 1520 1610 1614 1617 1621 1625 1640 1643 1648 1703 1708 1713 1719 -",
-  "1800 1810 1900 1904 1907 1911 1915 1930 1933 1938 1953 1958 2003 2009 -"
-]},
-"lima": {"r": "lima", "stops": "ken lagu gate hil dbl", "day": "", "notes": {}, "to": "", "fares": {"lagu": 750, "gate": 1000, "hil": 1000, "dbl": 1000}, "suspended": false, "checked": "2026-12-26", "rows": [
-  "1410 1423 1501 1522 1532 1536"
-]},
-"limb": {"r": "limb", "stops": "rena merc ali hoshi yomi", "day": "", "notes": {}, "to": "", "fares": {}, "suspended": false, "checked": "2026-12-26", "rows": [
-  "1140 1242 1256 1303 1305 1322",
-  "1340 1442 1456 1503 1505 1522",
-  "1540 1642 1656 1703 1705 1722",
-  "1740 1842 1856 1903 1905 1930"
 ]},
 "oas": {"r": "oas", "stops": "ken onnaeki tiger sanma nabee hale kari nagoC motobu kinen orion bise", "day": "", "notes": {}, "to": "2027-01-31", "fares": {"onnaeki": 1600, "tiger": 1600, "sanma": 1600, "nagoC": 2000, "motobu": 2000, "kinen": 2400, "orion": 2400, "bise": 2400}, "suspended": false, "checked": "2026-12-26", "rows": [
   "900 914 1014 1020 1023 1048 1104 1106 1126 1149 1202 1203 1204",
@@ -78,14 +45,6 @@
   "1020 1034 1144 1215 1216 1217",
   "1130 1144 1254 1325 1326 1327",
   "1345 1359 1509 1540 1541 1542"
-]},
-"tk": {"r": "tk", "stops": "gate", "day": "", "notes": {}, "to": "", "fares": {"gate": 1000}, "suspended": false, "checked": "2026-12-26", "rows": [
-  "1030 1130",
-  "1145 1245",
-  "1345 1445",
-  "1515 1615",
-  "1715 1825",
-  "1845 1945"
 ]},
 "ykb": {"r": "ykb", "stops": "ken ryu nagoC nagoBT motobu kinen orion joushi yakuba bel unten", "day": "", "notes": {}, "to": "", "fares": {"ryu": 570, "nagoC": 1600, "nagoBT": 1650, "motobu": 1850, "kinen": 2000, "orion": 2000, "joushi": 2100, "yakuba": 1900, "bel": 1950, "unten": 2000}, "suspended": false, "checked": "2026-12-26", "rows": [
   "1010 1020 1051 1151 1153 1210 1225 1228 1242 1250 - -",

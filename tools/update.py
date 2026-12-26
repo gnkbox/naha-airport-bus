@@ -20,10 +20,9 @@ FEEDS = [
      "urls": ["https://api.gtfs-data.jp/v2/organizations/yanbaru-expressbus/feeds/yanbaru-express-bus/files/feed.zip",
               OTTOP + "1360003007856"]},
     {"id": "oas", "name": "沖縄エアポートシャトル", "routes": ["oas", "rap"], "urls": [OTTOP + "360005005779"]},
-    {"id": "okb", "name": "沖縄バス", "routes": ["lim", "limb", "lima"], "check": ["b111", "b117"], "urls": [OTTOP + "2360001000457"]},
+    {"id": "okb", "name": "沖縄バス", "routes": [], "check": ["b111", "b117"], "urls": [OTTOP + "2360001000457"]},
     {"id": "toyo", "name": "東陽バス", "routes": [], "check": ["b111", "b117"], "urls": [OTTOP + "2360001015810"]},
-    {"id": "kkb", "name": "カリー観光", "routes": ["kkb"], "urls": [OTTOP + "3360002008754"]},
-    {"id": "tkb", "name": "東京バス", "routes": ["tk", "jet"], "urls": [OTTOP + "7011501003070"]},
+    {"id": "tkb", "name": "東京バス", "routes": ["jet"], "urls": [OTTOP + "7011501003070"]},
     {"id": "daito", "name": "ダイトウ", "routes": ["jed"], "urls": [OTTOP + "8290002032402"]},
 ]
 
