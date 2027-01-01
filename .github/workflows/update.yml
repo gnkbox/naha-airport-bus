@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - name: 時刻を更新
@@ -41,5 +41,16 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+      # アップロード直後はGitHubがファイルを見つけられないことがあるので待つ
+      - name: 公開の前に少し待つ
+        run: sleep 30
       - id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: 失敗したら1分待つ
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 60
+      - name: もう一度公開する
+        id: deploy_retry
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5
